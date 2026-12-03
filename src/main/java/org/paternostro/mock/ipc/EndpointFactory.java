@@ -221,9 +221,28 @@ public class EndpointFactory {
      */
     public Endpoint getSocketEndpoint(InetAddress inetAddr, int port)
     {
+        return getSocketEndpoint(inetAddr, port, Endpoint.INFINITE_TIMEOUT);
+    }
+
+    /**
+     * Creates a socket-based {@link Endpoint} configured to connect to the
+     * given address and port, with the given connection timeout.
+     * <p>
+     * Typically used for the client side of a connection. The returned
+     * endpoint is not yet connected: call {@link Endpoint#connect()} before
+     * using its streams.
+     *
+     * @param inetAddr the address to connect to
+     * @param port the port to connect to
+     * @param connectionTimeout the connection timeout, in milliseconds ({@value Endpoint#INFINITE_TIMEOUT} means no timeout)
+     * @return a socket endpoint ready to be connected
+     * @since 0.4
+     */
+    public Endpoint getSocketEndpoint(InetAddress inetAddr, int port, int connectionTimeout)
+    {
         ClientSocketEndpointImpl    retval = (ClientSocketEndpointImpl)getEndpoint(CLIENT_SOCKET_ENDPOINT_CLASS, CLIENT_SOCKET_ENDPOINT_DEFAULT, ClientSocketEndpointImpl.class);
 
-        retval.init(inetAddr, port);
+        retval.init(inetAddr, port, connectionTimeout);
 
         return retval;
     }

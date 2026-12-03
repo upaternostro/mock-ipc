@@ -2,6 +2,7 @@ package org.paternostro.mock.ipc;
 
 import java.io.IOException;
 import java.net.Socket;
+import java.net.SocketException;
 
 /**
  * {@link Endpoint} implementation backed by a real {@link Socket} for use in servers.
@@ -22,7 +23,21 @@ public class ServerSocketEndpointImpl extends AbstractSocketEndpointImpl {
      * @param socket the already-connected socket to wrap
      */
     void init(Socket socket) {
+        if (socket == null) throw new IllegalArgumentException("Invalid null socket");
+
         this.socket = socket;
+
+        try {
+            this.readTimeout = socket.getSoTimeout();
+        } catch (SocketException e) {
+            this.readTimeout = INFINITE_TIMEOUT;
+        }
+
+        try {
+            this.keepAlive = socket.getKeepAlive();
+        } catch (SocketException e) {
+            this.keepAlive = false;
+        }
     }
 
     /**

@@ -4,6 +4,8 @@ import java.io.Closeable;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.net.Socket;
+import java.net.SocketException;
 
 /**
  * Wraps an IPC connection (i.e. a socket or something like that).
@@ -25,6 +27,8 @@ import java.io.OutputStream;
  * @see PipeEndpointImpl
  */
 public interface Endpoint extends Closeable {
+    /** Constant used to disable timeouts */
+    public static final int INFINITE_TIMEOUT = 0;
 
     /**
      * Tells whether this endpoint is currently connected.
@@ -80,4 +84,113 @@ public interface Endpoint extends Closeable {
      */
     @Override
     void close() throws IOException;
+
+    /**
+     * Enable/disable connect timeout
+     * with the specified timeout, in milliseconds. With this option set
+     * to a non-zero timeout, a connect() call on the Endpoint will block
+     * for only this amount of time.  If the timeout
+     * expires, a <B>java.net.SocketTimeoutException</B> is raised. The
+     * timeout must be {@code > 0}.
+     * A timeout of zero is interpreted as an infinite timeout.
+     * Has no effect on Pipe based endpoints.
+     *
+     * @param millis the specified timeout, in milliseconds.
+     * @since 0.4
+     * @see #getConnectTimeout()
+     */
+    default void setConnectTimeout(int millis)
+    {
+        if (millis < 0) throw new IllegalArgumentException("setConnectTimeout: timeout can't be negative");
+
+        // ignored here: pipes have no timeouts/keep alive, redefined in AbstractSocketEndpointImpl
+    }
+
+    /**
+     * Returns setting for connect timeout.
+     * 0 returns implies that the option is disabled (i.e., timeout of infinity).
+     *
+     * @return the setting for connect timeout
+     * @since 0.4
+     * @see #setConnectTimeout(int)
+     */
+    default int getConnectTimeout()
+    {
+        return INFINITE_TIMEOUT;
+    }
+
+    /**
+     * Enable/disable read timeout
+     * with the specified timeout, in milliseconds. With this option set
+     * to a non-zero timeout, a read() call on the InputStream associated with
+     * this Endpoint will block for only this amount of time.  If the timeout
+     * expires, a <B>java.net.SocketTimeoutException</B> is raised, though the
+     * Endpoint is still valid, but take care to verify protocol status.
+     * The option <B>must</B> be enabled
+     * prior to entering the blocking operation to have effect. The
+     * timeout must be {@code > 0}.
+     * A timeout of zero is interpreted as an infinite timeout.
+     * Has no effect on Pipe based endpoints.
+     *
+     * @param millis the specified timeout, in milliseconds.
+     * @exception SocketException if there is an error
+     * in the underlying protocol, such as a TCP error.
+     * @since 0.4
+     * @see Socket#setSoTimeout(int)
+     * @see #getReadTimeout()
+     */
+    default void setReadTimeout(int millis) throws SocketException
+    {
+        if (millis < 0) throw new IllegalArgumentException("setReadTimeout: timeout can't be negative");
+
+        // ignored here: pipes have no timeouts/keep alive, redefined in AbstractSocketEndpointImpl
+    }
+
+    /**
+     * Returns setting for read timeout.
+     * 0 returns implies that the option is disabled (i.e., timeout of infinity).
+     *
+     * @return the setting for read timeout
+     * @exception SocketException if there is an error
+     * in the underlying protocol, such as a TCP error.
+     * @since 0.4
+     * @see Socket#getSoTimeout()
+     * @see #setReadTimeout(int)
+     */
+    default int getReadTimeout() throws SocketException
+    {
+        return INFINITE_TIMEOUT;
+    }
+
+    /**
+     * Enable/disable keep alive.
+     * Has no effect on Pipe based endpoints.
+     *
+     * @param on  whether or not to have socket keep alive turned on.
+     * @exception SocketException if there is an error
+     * in the underlying protocol, such as a TCP error.
+     * @since 0.4
+     * @see Socket#setKeepAlive(boolean)
+     * @see #getKeepAlive()
+     */
+    default void setKeepAlive(boolean on) throws SocketException
+    {
+        // ignored here: pipes have no timeouts/keep alive, redefined in AbstractSocketEndpointImpl
+    }
+
+    /**
+     * Tests if keep alive is enabled.
+     *
+     * @return a {@code boolean} indicating whether or not
+     *         keep alive is enabled.
+     * @exception SocketException if there is an error
+     * in the underlying protocol, such as a TCP error.
+     * @since 0.4
+     * @see Socket#getKeepAlive()
+     * @see #setKeepAlive(boolean)
+     */
+    default boolean getKeepAlive() throws SocketException
+    {
+        return false;
+    }
 }

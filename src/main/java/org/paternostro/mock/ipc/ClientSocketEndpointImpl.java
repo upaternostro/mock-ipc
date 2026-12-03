@@ -1,7 +1,10 @@
 package org.paternostro.mock.ipc;
 
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.net.InetAddress;
+import java.net.InetSocketAddress;
 import java.net.Socket;
 
 /**
@@ -30,8 +33,24 @@ public class ClientSocketEndpointImpl extends AbstractSocketEndpointImpl {
      * @param port the port to connect to
      */
     void init(InetAddress inetAddr, int port) {
+        init(inetAddr, port, INFINITE_TIMEOUT);
+    }
+
+    /**
+     * Configures this endpoint to connect to the given address and port with
+     * a given connection timeout when {@link #connect()} is called.
+     * <p>
+     * Typically used for the client side of a connection.
+     *
+     * @param inetAddr the address to connect to
+     * @param port the port to connect to
+     * @param connectTimeout the connection timeout, in milliseconds
+     * @since 0.4
+     */
+    void init(InetAddress inetAddr, int port, int connectTimeout) {
         this.inetAddr   = inetAddr;
         this.port       = port;
+        setConnectTimeout(connectTimeout);
     }
 
     /**
@@ -42,7 +61,40 @@ public class ClientSocketEndpointImpl extends AbstractSocketEndpointImpl {
      */
     @Override
     public void connect() throws IOException {
-        socket = new Socket(inetAddr, port);
+        socket = new Socket();
+        socket.connect(new InetSocketAddress(inetAddr, port), connectTimeout);
+        socket.setSoTimeout(readTimeout);
+        socket.setKeepAlive(keepAlive);
+    }
+
+    /**
+     * {@inheritDoc}
+     * <p>
+     * The socket is created by {@link #connect()}, so before that the
+     * endpoint is not connected.
+     *
+     * @since 0.4
+     */
+    @Override
+    public OutputStream getOutputStream() throws IOException {
+        if (socket == null) throw new IOException("Endpoint is not connected");
+
+        return super.getOutputStream();
+    }
+
+    /**
+     * {@inheritDoc}
+     * <p>
+     * The socket is created by {@link #connect()}, so before that the
+     * endpoint is not connected.
+     *
+     * @since 0.4
+     */
+    @Override
+    public InputStream getInputStream() throws IOException {
+        if (socket == null) throw new IOException("Endpoint is not connected");
+
+        return super.getInputStream();
     }
 
     /**

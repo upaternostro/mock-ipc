@@ -3,7 +3,9 @@ package org.paternostro.mock.ipc;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.net.InetAddress;
 import java.net.Socket;
+import java.net.SocketException;
 
 /**
  * Abstract {@link Endpoint} implementation backed by a real {@link Socket}.
@@ -23,6 +25,9 @@ import java.net.Socket;
  */
 public abstract class AbstractSocketEndpointImpl implements Endpoint {
     protected Socket    socket;
+    protected int       connectTimeout;
+    protected int       readTimeout;
+    protected boolean   keepAlive;
 
     /**
      * Creates an uninitialized socket endpoint.
@@ -32,7 +37,10 @@ public abstract class AbstractSocketEndpointImpl implements Endpoint {
      * {@link EndpointFactory}.
      */
     AbstractSocketEndpointImpl() {
-        this.socket     = null;
+        this.socket         = null;
+        this.connectTimeout = INFINITE_TIMEOUT;
+        this.readTimeout    = INFINITE_TIMEOUT;
+        this.keepAlive      = false;
     }
 
     /**
@@ -79,5 +87,41 @@ public abstract class AbstractSocketEndpointImpl implements Endpoint {
     @Override
     public void close() throws IOException {
         socket.close();
+    }
+
+    @Override
+    public void setConnectTimeout(int millis) {
+        if (millis < 0) throw new IllegalArgumentException("setConnectTimeout: timeout can't be negative");
+
+        connectTimeout = millis;
+    }
+
+    @Override
+    public int getConnectTimeout() {
+        return connectTimeout;
+    }
+
+    @Override
+    public void setReadTimeout(int millis) throws SocketException {
+        if (millis < 0) throw new IllegalArgumentException("setReadTimeout: timeout can't be negative");
+
+        readTimeout = millis;
+        if (isConnected()) socket.setSoTimeout(millis);
+    }
+
+    @Override
+    public int getReadTimeout() throws SocketException {
+        return isConnected() ? socket.getSoTimeout() : readTimeout;
+    }
+
+    @Override
+    public void setKeepAlive(boolean on) throws SocketException {
+        keepAlive = on;
+        if (isConnected()) socket.setKeepAlive(on);
+    }
+
+    @Override
+    public boolean getKeepAlive() throws SocketException {
+        return isConnected() ? socket.getKeepAlive() : keepAlive;
     }
 }
