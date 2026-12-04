@@ -4,7 +4,7 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [0.4] — Unreleased
+## [0.4] — 2026-12-04
 
 ### Changed
 
@@ -119,6 +119,7 @@ First release.
 - Javadoc for the public API.
 - Licensed under EUPL-1.2.
 
+[0.4]: https://github.com/upaternostro/mock-ipc/compare/v0.3...v0.4
 [0.3]: https://github.com/upaternostro/mock-ipc/compare/v0.2...v0.3
 [0.2]: https://github.com/upaternostro/mock-ipc/compare/v0.1...v0.2
 [0.1]: https://github.com/upaternostro/mock-ipc/compare/bf0db5f...v0.1
