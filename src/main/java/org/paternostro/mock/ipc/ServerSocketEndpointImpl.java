@@ -8,6 +8,8 @@ import java.net.SocketException;
  * {@link Endpoint} implementation backed by a real {@link Socket} for use in servers.
  * <p>
  * Copyright Ugo Paternostro 2026. Licensed under the EUPL-1.2 or later.
+ *
+ * @since 0.2
  */
 public class ServerSocketEndpointImpl extends AbstractSocketEndpointImpl {
     ServerSocketEndpointImpl() {

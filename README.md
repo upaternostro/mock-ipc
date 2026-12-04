@@ -53,10 +53,11 @@ shoud be used to obtain the pipe based ones.
 
 ### Two flavors of socket endpoint
 
-`EndpointFactory` offers two overloads of `getSocketEndpoint`, one for each side of a connection:
+`EndpointFactory` offers three overloads of `getSocketEndpoint`, for the two sides of a connection:
 
 - `getSocketEndpoint(Socket socket)` — wraps an **already-connected** socket, typically the one returned by `ServerSocket.accept()`. Use this on the **server** side; the resulting endpoint is immediately usable, no need to call `connect()`.
 - `getSocketEndpoint(InetAddress inetAddr, int port)` — configures an endpoint with a target address and port, but does **not** connect yet. Use this on the **client** side, then call `endpoint.connect()` before using its streams:
+- `getSocketEndpoint(InetAddress inetAddr, int port, int connectTimeout)` — the same as the previous one, with a connect timeout in milliseconds: `connect()` gives up after that time (zero means no timeout).
 
 ```java
 Endpoint clientEndpoint = EndpointFactory.getFactory().getSocketEndpoint(inetAddr, port);
@@ -69,6 +70,18 @@ In the server code, use
 InputStream inputStream = serverEndpoint.getInputStream();
 OutputStream outputStream = serverEndpoint.getOutputStream();
 ```
+
+### Timeouts and keep alive
+
+A socket based `Endpoint` can be given a connect timeout, a read timeout and TCP keep alive, all through the `Endpoint` interface:
+
+- `setConnectTimeout(int millis)` — how long `connect()` waits for the connection (it can also be given to `getSocketEndpoint(inetAddr, port, connectTimeout)`);
+- `setReadTimeout(int millis)` — how long a read on the input stream waits for data before throwing a `SocketTimeoutException`;
+- `setKeepAlive(boolean on)` — enables TCP keep alive probes.
+
+Zero (`Endpoint.INFINITE_TIMEOUT`, the default) means no timeout, and negative values are refused with an `IllegalArgumentException`. The options can be set before `connect()`, and are applied when the socket is created, or on a connected endpoint, where they take effect immediately. After a `SocketTimeoutException` the endpoint can still be used, but the protocol spoken over it may be in the middle of a message: usually the right thing to do is to close the connection.
+
+Pipe based endpoints have no timeouts: the options are accepted and ignored, so the same code runs unchanged in production and in unit tests. Keep alive probes are sent by the operating system after a long idle time (typically two hours on Linux), so they are no substitute for a read timeout.
 
 ### Overriding the implementations
 
@@ -103,6 +116,11 @@ mvn javadoc:javadoc
 
 The generated HTML is written to an `apidocs` folder under `target` (with the current version of
 the Maven Javadoc plugin, `target/reports/apidocs`; the exact location depends on the plugin version).
+
+Note that the entire public and protected API includes `@since` tags, which indicate the version in
+which each class or member was first introduced; however, for members that do not have a specific
+`@since` tag, one should refer to the version indicated for their respective container (for example,
+the class, enum, etc.).
 
 ## Credits
 

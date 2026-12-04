@@ -30,6 +30,7 @@ import org.slf4j.LoggerFactory;
  * <p>
  * Copyright Ugo Paternostro 2026. Licensed under the EUPL-1.2 or later.
  *
+ * @since 0.1
  * @see Endpoint
  */
 public class EndpointFactory {
@@ -137,16 +138,32 @@ public class EndpointFactory {
     /** Default pipe {@link Endpoint} implementation class, used when no override is configured. */
     public static final String PIPE_ENDPOINT_DEFAULT    = "org.paternostro.mock.ipc.PipeEndpointImpl";
 
-    /** Property key used to override the socket {@link Endpoint} implementation class for server use. */
+    /**
+     * Property key used to override the socket {@link Endpoint} implementation class for server use.
+     *
+     * @since 0.2
+     */
     public static final String SERVER_SOCKET_ENDPOINT_CLASS    = "org.paternostro.mock.ipc.ServerSocketEndpoint.class";
 
-    /** Default socket {@link Endpoint} implementation class for server use, used when no override is configured. */
+    /**
+     * Default socket {@link Endpoint} implementation class for server use, used when no override is configured.
+     *
+     * @since 0.2
+     */
     public static final String SERVER_SOCKET_ENDPOINT_DEFAULT  = "org.paternostro.mock.ipc.ServerSocketEndpointImpl";
 
-    /** Property key used to override the socket {@link Endpoint} implementation class for client use. */
+    /**
+     * Property key used to override the socket {@link Endpoint} implementation class for client use.
+     *
+     * @since 0.2
+     */
     public static final String CLIENT_SOCKET_ENDPOINT_CLASS    = "org.paternostro.mock.ipc.ClientSocketEndpoint.class";
 
-    /** Default socket {@link Endpoint} implementation class for client use, used when no override is configured. */
+    /**
+     * Default socket {@link Endpoint} implementation class for client use, used when no override is configured.
+     *
+     * @since 0.2
+     */
     public static final String CLIENT_SOCKET_ENDPOINT_DEFAULT  = "org.paternostro.mock.ipc.ClientSocketEndpointImpl";
 
     /**

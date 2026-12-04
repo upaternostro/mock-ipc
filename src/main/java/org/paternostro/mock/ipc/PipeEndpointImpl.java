@@ -18,6 +18,7 @@ import java.io.OutputStream;
  * <p>
  * Copyright Ugo Paternostro 2026. Licensed under the EUPL-1.2 or later.
  *
+ * @since 0.1
  * @see Channel
  * @see EndpointFactory#getPipeEndpoint(Channel, Channel)
  */

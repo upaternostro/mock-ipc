@@ -20,6 +20,7 @@ import java.net.SocketException;
  * <p>
  * Copyright Ugo Paternostro 2026. Licensed under the EUPL-1.2 or later.
  *
+ * @since 0.1
  * @see EndpointFactory
  * @see AbstractSocketEndpointImpl
  * @see ClientSocketEndpointImpl
@@ -27,7 +28,11 @@ import java.net.SocketException;
  * @see PipeEndpointImpl
  */
 public interface Endpoint extends Closeable {
-    /** Constant used to disable timeouts */
+    /**
+     * Constant used to disable timeouts
+     *
+     * @since 0.4
+     */
     public static final int INFINITE_TIMEOUT = 0;
 
     /**

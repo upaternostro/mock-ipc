@@ -17,6 +17,7 @@ import java.io.PipedOutputStream;
  * <p>
  * Copyright Ugo Paternostro 2026. Licensed under the EUPL-1.2 or later.
  *
+ * @since 0.1
  * @see PipeEndpointImpl
  * @see EndpointFactory#getPipeEndpoint(Channel, Channel)
  */

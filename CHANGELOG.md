@@ -4,6 +4,38 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.4] — Unreleased
+
+### Changed
+
+- `ClientSocketEndpointImpl.connect()` now creates the socket unconnected and
+  connects it with the connect timeout, instead of `new Socket(address, port)`;
+  the read timeout and keep alive options are then applied to the new socket.
+- On a client socket endpoint that has not been connected yet, `getInputStream()`
+  and `getOutputStream()` throw an `IOException`, as the pipe based endpoints
+  already do, instead of a `NullPointerException`.
+
+### Added
+
+- Connect timeout, read timeout and keep alive for socket based endpoints:
+  `Endpoint.setConnectTimeout()`, `getConnectTimeout()`, `setReadTimeout()`,
+  `getReadTimeout()`, `setKeepAlive()` and `getKeepAlive()`, with the constant
+  `Endpoint.INFINITE_TIMEOUT` (zero, the default, meaning no timeout). They can be
+  set before `connect()` or on a connected endpoint; pipe based endpoints accept
+  and ignore them. They are default methods of `Endpoint`, so existing
+  implementations keep compiling.
+- `EndpointFactory.getSocketEndpoint(InetAddress, int, int)`, to allocate a client
+  endpoint with a connect timeout.
+- Unit tests covering timeouts and the endpoint options.
+
+### Documentation
+
+- `@since` tags on the whole public and protected API, with the version in which
+  each class and member first appeared, and Javadoc for the protected fields of
+  `AbstractSocketEndpointImpl`.
+- README: the new overload of `getSocketEndpoint` and a section on timeouts and
+  keep alive.
+
 ## [0.3] — 2026-10-12
 
 ### Changed

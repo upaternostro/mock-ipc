@@ -11,6 +11,8 @@ import java.net.Socket;
  * {@link Endpoint} implementation backed by a real {@link Socket} for use in clients.
  * <p>
  * Copyright Ugo Paternostro 2026. Licensed under the EUPL-1.2 or later.
+ *
+ * @since 0.2
  */
 public class ClientSocketEndpointImpl extends AbstractSocketEndpointImpl {
     private InetAddress inetAddr;
@@ -102,6 +104,8 @@ public class ClientSocketEndpointImpl extends AbstractSocketEndpointImpl {
      * <p>
      * The socket is created by {@link #connect()}, so before that the
      * endpoint is not connected.
+     *
+     * @since 0.3
      */
     @Override
     public boolean isConnected() {
@@ -113,6 +117,8 @@ public class ClientSocketEndpointImpl extends AbstractSocketEndpointImpl {
      * <p>
      * The socket is created by {@link #connect()}, so closing an endpoint
      * that has never been connected has nothing to close.
+     *
+     * @since 0.3
      */
     @Override
     public void close() throws IOException {

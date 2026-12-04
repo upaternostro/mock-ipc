@@ -20,13 +20,38 @@ import java.net.SocketException;
  * <p>
  * Copyright Ugo Paternostro 2026. Licensed under the EUPL-1.2 or later.
  *
+ * @since 0.2
  * @see EndpointFactory#getSocketEndpoint(InetAddress, int)
  * @see EndpointFactory#getSocketEndpoint(Socket)
  */
 public abstract class AbstractSocketEndpointImpl implements Endpoint {
+    /**
+     * The socket this endpoint reads from and writes to: {@code null} on a client endpoint
+     * until {@link Endpoint#connect()} creates it.
+     */
     protected Socket    socket;
+
+    /**
+     * Connect timeout, in milliseconds, used when the socket is connected.
+     * {@link Endpoint#INFINITE_TIMEOUT} means no timeout.
+     *
+     * @since 0.4
+     */
     protected int       connectTimeout;
+
+    /**
+     * Read timeout, in milliseconds. It is kept until the socket exists, then applied to it.
+     * {@link Endpoint#INFINITE_TIMEOUT} means no timeout.
+     *
+     * @since 0.4
+     */
     protected int       readTimeout;
+
+    /**
+     * Keep alive setting. It is kept until the socket exists, then applied to it.
+     *
+     * @since 0.4
+     */
     protected boolean   keepAlive;
 
     /**
